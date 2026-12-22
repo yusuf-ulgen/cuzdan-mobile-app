@@ -140,10 +140,15 @@ class MainActivity : AppCompatActivity() {
 
     private fun startPriceSyncService() {
         val serviceIntent = Intent(this, PriceSyncService::class.java)
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-            startForegroundService(serviceIntent)
-        } else {
-            startService(serviceIntent)
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                startForegroundService(serviceIntent)
+            } else {
+                startService(serviceIntent)
+            }
+        } catch (e: IllegalStateException) {
+            // Süreç arka planda başlatıldıysa (boot, WorkManager) Android servisi reddedebilir
+            android.util.Log.w("PriceSyncService", "Service start not allowed: ${e.message}")
         }
     }
 

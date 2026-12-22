@@ -8,6 +8,13 @@ data class ReleaseNote(
 object ReleaseNotesProvider {
     val notes = listOf(
         ReleaseNote(
+            version = "1.9",
+            features = listOf(
+                "Android 16 uyumluluğu sağlandı.",
+                "Arka plan fiyat takibinde uygulamanın kapanmasına yol açabilen sorunlar giderildi."
+            )
+        ),
+        ReleaseNote(
             version = "1.8",
             features = listOf(
                 "BIST hisse listesi güncellenerek yeni semboller ve halka arzlar eklendi.",

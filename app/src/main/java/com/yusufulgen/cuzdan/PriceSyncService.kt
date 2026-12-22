@@ -49,23 +49,43 @@ class PriceSyncService : Service() {
     private var forexJob: Job? = null
     private var alertJob: Job? = null
 
+    private var isInForeground = false
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
         super.onCreate()
         Log.d(TAG, "PriceSyncService created")
         // Foreground Service başlatılır — kalıcı bildirim zorunlu
-        ServiceCompat.startForeground(
-            this,
-            NotificationHelper.SYNC_NOTIFICATION_ID,
-            NotificationHelper.buildSyncNotification(this),
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R)
-                android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
-            else 0
-        )
+        try {
+            ServiceCompat.startForeground(
+                this,
+                NotificationHelper.SYNC_NOTIFICATION_ID,
+                NotificationHelper.buildSyncNotification(this),
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R)
+                    android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+                else 0
+            )
+            isInForeground = true
+        } catch (e: IllegalStateException) {
+            // ForegroundServiceStartNotAllowedException: arka plandan başlatma ya da süre sınırı.
+            // WorkManager job'ları 15 dakikada bir senkronizasyona devam eder.
+            Log.w(TAG, "Foreground start not allowed: ${e.message}")
+            stopSelf()
+        }
+    }
+
+    /**
+     * Android 15+: dataSync servisleri 24 saatte toplam 6 saat çalışabilir.
+     * Süre dolduğunda servis durdurulmazsa sistem uygulamayı çökertir.
+     */
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        Log.w(TAG, "Foreground service time limit reached — stopping")
+        stopSelf()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (!isInForeground) return START_NOT_STICKY
         Log.d(TAG, "PriceSyncService started — launching polling coroutines")
         startAllPolling()
         // START_STICKY: sistem servisi öldürürse otomatik yeniden başlatır

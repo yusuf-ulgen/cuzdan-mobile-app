@@ -83,10 +83,15 @@ class CuzdanApplication : Application(), Configuration.Provider, ImageLoaderFact
      */
     private fun startPriceSyncService() {
         val serviceIntent = Intent(this, PriceSyncService::class.java)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            startForegroundService(serviceIntent)
-        } else {
-            startService(serviceIntent)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                startForegroundService(serviceIntent)
+            } else {
+                startService(serviceIntent)
+            }
+        } catch (e: IllegalStateException) {
+            // Süreç arka planda başlatıldıysa (boot, WorkManager) Android servisi reddedebilir
+            android.util.Log.w("PriceSyncService", "Service start not allowed: ${e.message}")
         }
     }
 
