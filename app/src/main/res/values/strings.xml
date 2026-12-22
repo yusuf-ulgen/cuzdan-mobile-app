@@ -266,4 +266,5 @@
     <string name="delay_warning_bist">*15dk gecikmeli</string>
     <string name="delay_warning_general">*Gecikmeli veri</string>
     <string name="delay_warning_fund">Veriler günde bir kez (21:00\'dan sonra) güncellenir.</string>
+    <string name="label_heatmap_coming_soon">Isı Haritası Yakında</string>
 </resources>
